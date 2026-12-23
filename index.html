@@ -1,0 +1,2837 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>生物的生命週期：雞 / Life Cycle of a Chicken</title>
+  <style>
+    /* ==========================================================================
+       1. CSS VARIABLES & ACCESSIBILITY THEMES
+       ========================================================================== */
+    :root {
+      --bg-main: #12161F;
+      --bg-surface: #1C2331;
+      --bg-card: #222B3C;
+      --bg-topbar: #0B0E14;
+      --text-primary: #FFFFFF;
+      --text-secondary: #CBD5E1;
+      --border-color: #E2E8F0;
+      --accent: #FFD600;
+      --accent-text: #000000;
+      --success: #22C55E;
+      --success-bg: rgba(34, 197, 94, 0.2);
+      --error: #F97316;
+      --slot-bg: rgba(255, 214, 0, 0.08);
+      --shadow-strong: 0 12px 32px rgba(0, 0, 0, 0.55);
+      --img-contrast: 105%;
+      --obj-scale: 1;
+      --cursor-size: 76px;
+      --font-sans: "PingFang HK", "Noto Sans TC", "Microsoft JhengHei", "Inter", system-ui, -apple-system, sans-serif;
+    }
+
+    /* Theme: Yellow on Black (High Contrast) */
+    body.theme-yellow-black {
+      --bg-main: #000000;
+      --bg-surface: #0A0A0A;
+      --bg-card: #111111;
+      --bg-topbar: #000000;
+      --text-primary: #FFE600;
+      --text-secondary: #FFF275;
+      --border-color: #FFE600;
+      --accent: #FFE600;
+      --accent-text: #000000;
+      --slot-bg: rgba(255, 230, 0, 0.14);
+    }
+
+    /* Theme: White on Dark Blue */
+    body.theme-white-blue {
+      --bg-main: #061836;
+      --bg-surface: #0B254F;
+      --bg-card: #103268;
+      --bg-topbar: #030E21;
+      --text-primary: #FFFFFF;
+      --text-secondary: #BAE6FD;
+      --border-color: #FFFFFF;
+      --accent: #38BDF8;
+      --accent-text: #001122;
+      --slot-bg: rgba(56, 189, 248, 0.16);
+    }
+
+    /* Theme: Black on Cream (Low Glare) */
+    body.theme-black-cream {
+      --bg-main: #FFFDF2;
+      --bg-surface: #F7F2DC;
+      --bg-card: #FFFFFF;
+      --bg-topbar: #EFE8C8;
+      --text-primary: #000000;
+      --text-secondary: #222222;
+      --border-color: #000000;
+      --accent: #D97706;
+      --accent-text: #FFFFFF;
+      --slot-bg: rgba(217, 119, 6, 0.12);
+      --shadow-strong: 0 10px 26px rgba(0, 0, 0, 0.18);
+    }
+
+    /* ==========================================================================
+       2. GLOBAL RESET & HIDE NATIVE CURSOR
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      cursor: none !important;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100vh;
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      overflow-x: hidden;
+      line-height: 1.4;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      padding: 0;
+    }
+
+    button:focus-visible, [tabindex]:focus-visible {
+      outline: 5px solid var(--accent);
+      outline-offset: 4px;
+    }
+
+    /* ==========================================================================
+       3. CUSTOM SVG EYE CURSOR (ALWAYS ON TOP)
+       ========================================================================== */
+    #eye-cursor {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: var(--cursor-size);
+      height: var(--cursor-size);
+      margin-left: calc(var(--cursor-size) / -2);
+      margin-top: calc(var(--cursor-size) / -2);
+      pointer-events: none;
+      z-index: 99999;
+      transform: translate3d(-200px, -200px, 0);
+      transition: width 0.15s ease, height 0.15s ease;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.75));
+      will-change: transform;
+    }
+
+    #eye-cursor svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    #eye-cursor .dwell-ring-progress {
+      transition: stroke 0.15s ease;
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+    }
+
+    #eye-cursor.hovering .eye-pupil {
+      transform: scale(1.25);
+      transform-origin: 50px 50px;
+    }
+
+    #eye-cursor.dwell-complete {
+      filter: drop-shadow(0 0 18px var(--accent));
+    }
+
+    /* ==========================================================================
+       4. AUDIO UNLOCK START SCREEN OVERLAY
+       ========================================================================== */
+    #start-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50000;
+      background: radial-gradient(circle at center, var(--bg-surface) 0%, var(--bg-main) 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      text-align: center;
+    }
+
+    #start-overlay.hidden {
+      display: none;
+    }
+
+    .start-card {
+      background: var(--bg-card);
+      border: 5px solid var(--accent);
+      border-radius: 32px;
+      padding: 2.5rem 3rem;
+      max-width: 820px;
+      width: 100%;
+      box-shadow: var(--shadow-strong);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    .start-preview-row {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .start-preview-thumb {
+      width: 110px;
+      height: 88px;
+      border-radius: 16px;
+      border: 3px solid var(--border-color);
+      object-fit: cover;
+      background: #1a1f2c;
+      filter: contrast(var(--img-contrast));
+    }
+
+    .start-title {
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      font-weight: 900;
+      margin: 0;
+      color: var(--text-primary);
+      letter-spacing: 0.02em;
+    }
+
+    .start-subtitle {
+      font-size: clamp(1.2rem, 2.2vw, 1.6rem);
+      color: var(--text-secondary);
+      margin: 0;
+      font-weight: 600;
+    }
+
+    .start-btn {
+      position: relative;
+      overflow: hidden;
+      background: var(--accent);
+      color: var(--accent-text);
+      border: 5px solid var(--text-primary);
+      border-radius: 28px;
+      padding: 1.4rem 3.2rem;
+      font-size: clamp(1.6rem, 3vw, 2.4rem);
+      font-weight: 900;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      margin-top: 0.5rem;
+    }
+
+    .start-btn.gaze-hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 32px var(--accent);
+    }
+
+    /* ==========================================================================
+       5. FIXED TOP NAVIGATION BAR
+       ========================================================================== */
+    #top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: var(--bg-topbar);
+      border-bottom: 4px solid var(--border-color);
+      padding: 0.7rem 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    }
+
+    .step-nav-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      flex: 1 1 auto;
+    }
+
+    .control-nav-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .nav-btn {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border: 3px solid var(--border-color);
+      border-radius: 16px;
+      padding: 0.65rem 1rem;
+      font-size: 1.05rem;
+      font-weight: 800;
+      min-height: 54px;
+      transition: transform 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .nav-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--text-primary);
+      box-shadow: 0 0 16px rgba(255, 214, 0, 0.4);
+    }
+
+    .nav-btn.completed::after {
+      content: "✓";
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--success);
+      color: #FFFFFF;
+      font-size: 0.9rem;
+      font-weight: 900;
+      margin-left: 0.2rem;
+    }
+
+    .nav-btn.gaze-hover {
+      transform: scale(1.05);
+      border-color: var(--accent);
+      box-shadow: 0 0 18px var(--accent);
+    }
+
+    .ctrl-btn {
+      background: var(--bg-surface);
+      border-color: var(--accent);
+    }
+
+    /* Dwell progress bar inside buttons/cards */
+    .dwell-fill-bar {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 8px;
+      width: 0%;
+      background: var(--accent);
+      pointer-events: none;
+      transition: width 0.05s linear;
+      z-index: 5;
+    }
+
+    /* ==========================================================================
+       6. STATUS STRIP (SPEECH & DWELL INDICATOR)
+       ========================================================================== */
+    #status-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.55rem 1.25rem;
+      background: var(--bg-surface);
+      border-bottom: 2px solid rgba(255, 255, 255, 0.15);
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .speech-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--text-secondary);
+    }
+
+    .speech-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #64748B;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .speech-indicator.speaking .speech-dot {
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+      animation: pulseDot 0.9s infinite ease-in-out;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.45); }
+    }
+
+    /* ==========================================================================
+       7. MAIN GAME STAGE
+       ========================================================================== */
+    #game-stage {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 1.25rem 1.5rem 3rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    .stage-header {
+      text-align: center;
+      max-width: 1050px;
+    }
+
+    .stage-title {
+      font-size: calc(clamp(1.6rem, 2.8vw, 2.4rem) * min(var(--obj-scale), 1.35));
+      font-weight: 900;
+      margin: 0 0 0.35rem;
+      color: var(--text-primary);
+    }
+
+    .stage-instruction {
+      font-size: calc(clamp(1.15rem, 1.8vw, 1.45rem) * min(var(--obj-scale), 1.25));
+      font-weight: 700;
+      margin: 0;
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       8. LIFE CYCLE ROW (4 STAGES + ARROWS)
+       ========================================================================== */
+    .cycle-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: stretch;
+      justify-content: center;
+      gap: 0.85rem;
+      width: 100%;
+    }
+
+    .cycle-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: calc(2.4rem * min(var(--obj-scale), 1.3));
+      font-weight: 900;
+      color: var(--accent);
+      padding: 0 0.2rem;
+      flex-shrink: 0;
+    }
+
+    /* Individual Stage Card */
+    .stage-card {
+      position: relative;
+      overflow: hidden;
+      background: var(--bg-card);
+      border: 5px solid var(--border-color);
+      border-radius: 24px;
+      padding: 0.9rem;
+      width: calc(255px * var(--obj-scale));
+      max-width: 92vw;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.7rem;
+      box-shadow: var(--shadow-strong);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .stage-card.gaze-hover {
+      transform: scale(1.04);
+      border-color: var(--accent);
+      box-shadow: 0 0 28px var(--accent);
+    }
+
+    .stage-card.active-speaking {
+      border-color: var(--accent);
+      box-shadow: 0 0 36px var(--accent);
+      transform: scale(1.05);
+    }
+
+    .stage-card.listened {
+      border-color: var(--success);
+    }
+
+    .stage-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      z-index: 4;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: var(--accent-text);
+      border: 3px solid var(--bg-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      font-weight: 900;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
+    }
+
+    .listened-badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 4;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--success);
+      color: #FFFFFF;
+      border: 3px solid #FFFFFF;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      font-weight: 900;
+    }
+
+    .stage-card.listened .listened-badge,
+    .stage-card.solved-card .listened-badge {
+      display: flex;
+    }
+
+    .stage-img-wrap {
+      width: 100%;
+      aspect-ratio: 5 / 4;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #141923;
+      border: 3px solid rgba(255, 255, 255, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stage-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: contrast(var(--img-contrast));
+    }
+
+    .stage-label {
+      text-align: center;
+      font-size: calc(1.4rem * min(var(--obj-scale), 1.3));
+      font-weight: 900;
+      color: var(--text-primary);
+      line-height: 1.25;
+      padding: 0.15rem 0.25rem;
+    }
+
+    .stage-sublabel {
+      font-size: calc(1.05rem * min(var(--obj-scale), 1.25));
+      font-weight: 700;
+      color: var(--text-secondary);
+      display: block;
+      margin-top: 0.15rem;
+    }
+
+    /* Missing Blank Photo Slot (Quiz Mode) */
+    .missing-slot {
+      background: var(--slot-bg);
+      border: 6px dashed var(--accent);
+      justify-content: center;
+      min-height: calc(275px * var(--obj-scale));
+      animation: slotPulse 2s infinite ease-in-out;
+    }
+
+    @keyframes slotPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 214, 0, 0.35); }
+      50% { box-shadow: 0 0 26px 6px rgba(255, 214, 0, 0.55); }
+    }
+
+    .missing-qmark {
+      font-size: calc(4.8rem * min(var(--obj-scale), 1.35));
+      font-weight: 900;
+      color: var(--accent);
+      line-height: 1;
+      text-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+    }
+
+    .missing-text {
+      font-size: calc(1.3rem * min(var(--obj-scale), 1.25));
+      font-weight: 900;
+      color: var(--accent);
+      text-align: center;
+    }
+
+    /* ==========================================================================
+       9. QUIZ OPTIONS AREA (2 LARGE PHOTO OPTION CARDS)
+       ========================================================================== */
+    .quiz-options-section {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.1rem;
+      margin-top: 0.5rem;
+      padding-top: 1.2rem;
+      border-top: 3px dashed rgba(255, 255, 255, 0.22);
+    }
+
+    .quiz-options-prompt {
+      font-size: calc(1.35rem * min(var(--obj-scale), 1.25));
+      font-weight: 900;
+      color: var(--accent);
+      text-align: center;
+    }
+
+    .options-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 2.2rem;
+      width: 100%;
+    }
+
+    .option-card {
+      width: calc(320px * var(--obj-scale));
+      max-width: 92vw;
+      border-width: 6px;
+      padding: 1.1rem;
+    }
+
+    .option-card.wrong-shake {
+      animation: wrongShake 0.45s ease;
+      border-color: var(--error) !important;
+    }
+
+    @keyframes wrongShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-14px); }
+      40% { transform: translateX(14px); }
+      60% { transform: translateX(-10px); }
+      80% { transform: translateX(10px); }
+    }
+
+    .option-card.hidden-after-fly {
+      opacity: 0.15;
+      pointer-events: none;
+    }
+
+    /* ==========================================================================
+       10. ACTION BUTTONS ROW
+       ========================================================================== */
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 1.25rem;
+      margin-top: 0.75rem;
+      width: 100%;
+    }
+
+    .action-btn {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.65rem;
+      padding: 1.15rem 2.2rem;
+      border-radius: 22px;
+      border: 4px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-size: calc(1.35rem * min(var(--obj-scale), 1.25));
+      font-weight: 900;
+      min-height: 74px;
+      box-shadow: var(--shadow-strong);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .action-btn.primary {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--text-primary);
+    }
+
+    .action-btn.gaze-hover {
+      transform: scale(1.06);
+      box-shadow: 0 0 28px var(--accent);
+    }
+
+    /* ==========================================================================
+       11. 2-SECOND IDLE SHINING HINT EFFECT (HIGH VISIBILITY FOR LOW VISION)
+       ========================================================================== */
+    .shining-hint {
+      border-color: #FFFFFF !important;
+      animation: hintGlowPulse 1.15s infinite ease-in-out !important;
+      z-index: 10;
+    }
+
+    .shining-hint::before {
+      content: "";
+      position: absolute;
+      inset: -12px;
+      border-radius: 30px;
+      border: 6px solid #FFE600;
+      pointer-events: none;
+      animation: hintRingExpand 1.3s infinite ease-out;
+    }
+
+    .shining-hint::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 85%;
+      height: 100%;
+      background: linear-gradient(
+        110deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.15) 30%,
+        rgba(255, 255, 200, 0.72) 50%,
+        rgba(255, 255, 255, 0.15) 70%,
+        transparent 100%
+      );
+      pointer-events: none;
+      animation: hintShimmer 1.4s infinite linear;
+      z-index: 6;
+    }
+
+    @keyframes hintGlowPulse {
+      0%, 100% {
+        box-shadow: 0 0 22px 6px #FFE600, 0 0 46px 14px rgba(255, 255, 255, 0.65);
+        transform: scale(1.02);
+      }
+      50% {
+        box-shadow: 0 0 38px 14px #FFFFFF, 0 0 68px 24px rgba(255, 230, 0, 0.85);
+        transform: scale(1.06);
+      }
+    }
+
+    @keyframes hintRingExpand {
+      0% { transform: scale(0.98); opacity: 1; }
+      100% { transform: scale(1.12); opacity: 0; }
+    }
+
+    @keyframes hintShimmer {
+      0% { left: -120%; }
+      100% { left: 140%; }
+    }
+
+    /* ==========================================================================
+       12. FLYING CARD ANIMATION CLONE
+       ========================================================================== */
+    .flying-card-clone {
+      position: fixed;
+      z-index: 40000;
+      pointer-events: none;
+      margin: 0 !important;
+      box-shadow: 0 0 45px 14px var(--accent), 0 20px 50px rgba(0, 0, 0, 0.65) !important;
+      border-color: var(--accent) !important;
+      will-change: transform, left, top, width, height;
+    }
+
+    /* ==========================================================================
+       13. FEEDBACK BANNER & COMPLETION CELEBRATION
+       ========================================================================== */
+    .feedback-banner {
+      padding: 1rem 1.8rem;
+      border-radius: 20px;
+      font-size: calc(1.35rem * min(var(--obj-scale), 1.25));
+      font-weight: 900;
+      text-align: center;
+      border: 4px solid var(--success);
+      background: var(--success-bg);
+      color: var(--text-primary);
+      max-width: 900px;
+      width: 100%;
+      display: none;
+    }
+
+    .feedback-banner.visible {
+      display: block;
+      animation: popIn 0.35s ease;
+    }
+
+    .feedback-banner.error-banner {
+      border-color: var(--error);
+      background: rgba(249, 115, 22, 0.18);
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* ==========================================================================
+       14. SETTINGS MODAL (PERSISTENT + GAZE ACCESSIBLE)
+       ========================================================================== */
+    #settings-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 30000;
+      background: rgba(0, 0, 0, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      overflow-y: auto;
+    }
+
+    #settings-modal.open {
+      display: flex;
+    }
+
+    .settings-panel {
+      background: var(--bg-surface);
+      border: 5px solid var(--accent);
+      border-radius: 28px;
+      max-width: 880px;
+      width: 100%;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 1.8rem 2rem;
+      box-shadow: var(--shadow-strong);
+      display: flex;
+      flex-direction: column;
+      gap: 1.4rem;
+    }
+
+    .settings-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 3px solid var(--border-color);
+      padding-bottom: 0.9rem;
+    }
+
+    .settings-header h2 {
+      margin: 0;
+      font-size: 1.8rem;
+      font-weight: 900;
+    }
+
+    .setting-group {
+      background: var(--bg-card);
+      border: 3px solid var(--border-color);
+      border-radius: 20px;
+      padding: 1.15rem 1.35rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .setting-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 1.2rem;
+      font-weight: 800;
+    }
+
+    .setting-value-pill {
+      background: var(--accent);
+      color: var(--accent-text);
+      padding: 0.2rem 0.75rem;
+      border-radius: 12px;
+      font-weight: 900;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 16px;
+      accent-color: var(--accent);
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+    }
+
+    .preset-btn {
+      position: relative;
+      overflow: hidden;
+      padding: 0.65rem 1.1rem;
+      border-radius: 14px;
+      border: 3px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 1.05rem;
+      font-weight: 800;
+      min-height: 50px;
+    }
+
+    .preset-btn.selected {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--text-primary);
+    }
+
+    .preset-btn.gaze-hover {
+      border-color: var(--accent);
+      box-shadow: 0 0 14px var(--accent);
+    }
+
+    .swatch-btn {
+      position: relative;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      border: 4px solid var(--border-color);
+    }
+
+    .swatch-btn.selected {
+      transform: scale(1.15);
+      box-shadow: 0 0 0 4px var(--text-primary);
+    }
+
+    .settings-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-top: 0.5rem;
+    }
+
+    /* Responsive tweaks */
+    @media (max-width: 768px) {
+      .cycle-arrow {
+        transform: rotate(90deg);
+        width: 100%;
+        padding: 0.1rem 0;
+      }
+      .nav-btn {
+        font-size: 0.95rem;
+        padding: 0.55rem 0.75rem;
+      }
+    }
+  </style>
+</head>
+<body class="theme-original">
+
+  <!-- ======================================================================
+       CUSTOM SVG EYE CURSOR
+       ====================================================================== -->
+  <div id="eye-cursor" aria-hidden="true">
+    <svg viewBox="0 0 100 100">
+      <!-- Outer background track for dwell ring -->
+      <circle cx="50" cy="50" r="44" fill="none" stroke="rgba(0,0,0,0.65)" stroke-width="10" />
+      <circle cx="50" cy="50" r="44" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="6" />
+      <!-- Dynamic SVG Dwell Progress Ring (circumference = 2 * PI * 44 ≈ 276.46) -->
+      <circle
+        id="dwell-ring-progress"
+        class="dwell-ring-progress"
+        cx="50" cy="50" r="44"
+        fill="none"
+        stroke="#FFD600"
+        stroke-width="8"
+        stroke-linecap="round"
+        stroke-dasharray="276.46"
+        stroke-dashoffset="276.46"
+      />
+      <!-- Stylized High-Contrast Eye -->
+      <path d="M16 50 Q50 20 84 50 Q50 80 16 50 Z" fill="#FFFFFF" stroke="#000000" stroke-width="4" />
+      <circle cx="50" cy="50" r="15" fill="#0EA5E9" stroke="#000000" stroke-width="2.5" />
+      <circle class="eye-pupil" cx="50" cy="50" r="7.5" fill="#000000" />
+      <circle cx="54" cy="45" r="3.2" fill="#FFFFFF" />
+    </svg>
+  </div>
+
+  <!-- ======================================================================
+       AUDIO UNLOCK START SCREEN OVERLAY
+       ====================================================================== -->
+  <div id="start-overlay" role="dialog" aria-modal="true" aria-labelledby="start-title">
+    <div class="start-card">
+      <div class="start-preview-row" id="start-preview-row"></div>
+      <h1 id="start-title" class="start-title">生物的生命週期：雞<br/>Life Cycle of a Chicken</h1>
+      <p class="start-subtitle">眼動無障礙學習遊戲 · 預設廣東話語音 (Cantonese Audio Ready)</p>
+      <button
+        id="btn-start-game"
+        class="start-btn"
+        data-gaze-target="start-game"
+        type="button"
+      >
+        開始遊戲 / Start Game
+        <span class="dwell-fill-bar"></span>
+      </button>
+      <p style="font-size:1.1rem; color:var(--text-secondary); margin:0;">
+        用眼睛望實按鈕、點擊或按 Enter / Space 開始（將自動開啟廣東話語音朗讀）
+      </p>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       FIXED TOP NAVIGATION BAR
+       ====================================================================== -->
+  <header id="top-bar" role="navigation" aria-label="遊戲步驟導覽">
+    <div class="step-nav-group" id="step-nav-group">
+      <!-- Populated dynamically by JS -->
+    </div>
+    <div class="control-nav-group">
+      <button id="btn-replay-audio" class="nav-btn ctrl-btn" data-gaze-target="replay-audio" type="button">
+        🔊 <span data-i18n="replay">重播語音 / Replay</span>
+        <span class="dwell-fill-bar"></span>
+      </button>
+      <button id="btn-hint-mode" class="nav-btn ctrl-btn" data-gaze-target="hint-mode-toggle" type="button">
+        ✨ <span id="hint-mode-label">提示：正確答案 / Hint: Correct</span>
+        <span class="dwell-fill-bar"></span>
+      </button>
+      <button id="btn-lang-toggle" class="nav-btn ctrl-btn" data-gaze-target="lang-toggle" type="button">
+        🌐 <span id="lang-toggle-label">雙語 (廣東話+EN)</span>
+        <span class="dwell-fill-bar"></span>
+      </button>
+      <button id="btn-open-settings" class="nav-btn ctrl-btn" data-gaze-target="open-settings" type="button">
+        ⚙️ <span data-i18n="settings">設定 / Settings</span>
+        <span class="dwell-fill-bar"></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ======================================================================
+       STATUS STRIP
+       ====================================================================== -->
+  <div id="status-strip">
+    <div id="speech-indicator" class="speech-indicator">
+      <span class="speech-dot"></span>
+      <span id="speech-status-text">廣東話語音就緒 / Cantonese Audio Ready</span>
+    </div>
+    <div id="dwell-status-text">凝視時間 Dwell: 1.5s | 快捷鍵: R / Space 重播</div>
+  </div>
+
+  <!-- ======================================================================
+       MAIN GAME STAGE
+       ====================================================================== -->
+  <main id="game-stage" aria-live="polite"></main>
+
+  <!-- ======================================================================
+       PERSISTENT SETTINGS MODAL
+       ====================================================================== -->
+  <div id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="settings-panel">
+      <div class="settings-header">
+        <h2 id="settings-title">⚙️ 無障礙設定 / Accessibility Settings</h2>
+        <button id="btn-close-settings-top" class="nav-btn ctrl-btn" data-gaze-target="close-settings" type="button">
+          ✕ 關閉 / Close
+          <span class="dwell-fill-bar"></span>
+        </button>
+      </div>
+
+      <!-- 1. Dwell Time -->
+      <div class="setting-group">
+        <div class="setting-label-row">
+          <span>⏱️ 凝視選擇時間 / Intersection (Dwell) Time</span>
+          <span class="setting-value-pill" id="val-dwell">1.5s</span>
+        </div>
+        <input id="range-dwell" type="range" min="0.5" max="5.0" step="0.1" value="1.5" />
+        <div class="preset-row" id="presets-dwell">
+          <button class="preset-btn" data-gaze-target="dwell-0.8" data-dwell="0.8" type="button">快 Fast (0.8s)<span class="dwell-fill-bar"></span></button>
+          <button class="preset-btn" data-gaze-target="dwell-1.5" data-dwell="1.5" type="button">標準 Standard (1.5s)<span class="dwell-fill-bar"></span></button>
+          <button class="preset-btn" data-gaze-target="dwell-2.5" data-dwell="2.5" type="button">慢 Slow (2.5s)<span class="dwell-fill-bar"></span></button>
+          <button class="preset-btn" data-gaze-target="dwell-4.0" data-dwell="4.0" type="button">極慢 Very Slow (4.0s)<span class="dwell-fill-bar"></span></button>
+        </div>
+      </div>
+
+      <!-- 2. Object Color & Contrast -->
+      <div class="setting-group">
+        <div class="setting-label-row">
+          <span>🎨 顏色與高對比度 / Color &amp; Contrast Theme</span>
+        </div>
+        <div class="preset-row" id="presets-theme">
+          <button class="preset-btn" data-gaze-target="theme-original" data-theme="original" type="button">原色深底 Original<span class="dwell-fill-bar"></span></button>
+          <button class="preset-btn" data-gaze-target="theme-yellow-black" data-theme="yellow-black" type="button">黑底黃字 Yellow on Black<span class="dwell-fill-bar"></span></button>
+          <button class="preset-btn" data-gaze-target="theme-white-blue" data-theme="white-blue" type="button">深藍白字 White on Blue<span class="dwell-fill-bar"></span></button>
+          <button class="preset-btn" data-gaze-target="theme-black-cream" data-theme="black-cream" type="button">米白黑字 Low Glare<span class="dwell-fill-bar"></span></button>
+        </div>
+        <div class="setting-label-row" style="margin-top:0.4rem;">
+          <span>重點框顏色 / Highlight Accent Color</span>
+          <input id="input-accent-color" type="color" value="#FFD600" style="width:54px;height:40px;border:3px solid var(--border-color);border-radius:10px;background:transparent;" />
+        </div>
+        <div class="preset-row" id="presets-accent">
+          <button class="swatch-btn" style="background:#FFD600;" data-gaze-target="accent-yellow" data-accent="#FFD600" aria-label="Yellow" type="button"></button>
+          <button class="swatch-btn" style="background:#00E5FF;" data-gaze-target="accent-cyan" data-accent="#00E5FF" aria-label="Cyan" type="button"></button>
+          <button class="swatch-btn" style="background:#76FF03;" data-gaze-target="accent-lime" data-accent="#76FF03" aria-label="Lime" type="button"></button>
+          <button class="swatch-btn" style="background:#FF9100;" data-gaze-target="accent-orange" data-accent="#FF9100" aria-label="Orange" type="button"></button>
+          <button class="swatch-btn" style="background:#FFFFFF;" data-gaze-target="accent-white" data-accent="#FFFFFF" aria-label="White" type="button"></button>
+          <button class="swatch-btn" style="background:#FF4081;" data-gaze-target="accent-pink" data-accent="#FF4081" aria-label="Pink" type="button"></button>
+        </div>
+        <div class="setting-label-row" style="margin-top:0.4rem;">
+          <span>圖片對比度 / Image Contrast</span>
+          <span class="setting-value-pill" id="val-contrast">105%</span>
+        </div>
+        <input id="range-contrast" type="range" min="90" max="160" step="5" value="105" />
+      </div>
+
+      <!-- 3. Object Size -->
+      <div class="setting-group">
+        <div class="setting-label-row">
+          <span>🔍 圖片與物件大小 / Object Size</span>
+          <span class="setting-value-pill" id="val-size">100%</span>
+        </div>
+        <input id="range-size" type="range" min="80" max="160" step="5" value="100" />
+        <div class="preset-row" id="presets-size">
+          <button class="preset-btn" data-gaze-target="size-85" data-size="85" type="button">小 Small (85%)<span class="dwell-fill-bar"></span></button>
+          <button class="preset-btn" data-gaze-target="size-100" data-size="100" type="button">中 Medium (100%)<span class="dwell-fill-bar"></span></button>
+          <button class="preset-btn" data-gaze-target="size-125" data-size="125" type="button">大 Large (125%)<span class="dwell-fill-bar"></span></button>
+          <button class="preset-btn" data-gaze-target="size-150" data-size="150" type="button">特大 XL (150%)<span class="dwell-fill-bar"></span></button>
+        </div>
+      </div>
+
+      <!-- 4. Language & Voice (Cantonese Default) -->
+      <div class="setting-group">
+        <div class="setting-label-row">
+          <span>🗣️ 語言與廣東話發音 / Language &amp; Cantonese Voice</span>
+        </div>
+        <div class="preset-row" id="presets-lang">
+          <button class="preset-btn" data-gaze-target="lang-both" data-lang="both" type="button">雙語 (廣東話+EN)<span class="dwell-fill-bar"></span></button>
+          <button class="preset-btn" data-gaze-target="lang-zh" data-lang="zh" type="button">廣東話 (Cantonese)<span class="dwell-fill-bar"></span></button>
+          <button class="preset-btn" data-gaze-target="lang-en" data-lang="en" type="button">English Only<span class="dwell-fill-bar"></span></button>
+        </div>
+        <div class="preset-row" id="presets-zh-accent" style="margin-top:0.35rem;">
+          <button class="preset-btn" data-gaze-target="zh-HK" data-zh="zh-HK" type="button">廣東話 (Cantonese - zh-HK)<span class="dwell-fill-bar"></span></button>
+          <button class="preset-btn" data-gaze-target="zh-CN" data-zh="zh-CN" type="button">普通話 (Putonghua - zh-CN)<span class="dwell-fill-bar"></span></button>
+        </div>
+        <div class="setting-label-row" style="margin-top:0.4rem;">
+          <span>選擇語音 / Voice</span>
+          <button id="btn-test-voice" class="preset-btn" data-gaze-target="test-voice" type="button" style="min-height:44px;padding:0.4rem 0.9rem;">
+            🔊 測試廣東話發音 / Test Voice
+            <span class="dwell-fill-bar"></span>
+          </button>
+        </div>
+        <select id="select-voice" style="width:100%;padding:0.65rem;border-radius:12px;border:3px solid var(--border-color);background:var(--bg-surface);color:var(--text-primary);font-size:1.05rem;font-weight:700;">
+          <option value="">自動偵測廣東話語音 (Auto Cantonese zh-HK)</option>
+        </select>
+        <div class="setting-label-row" style="margin-top:0.4rem;">
+          <span>語速 / Speech Rate</span>
+          <span class="setting-value-pill" id="val-rate">0.90x</span>
+        </div>
+        <input id="range-rate" type="range" min="0.6" max="1.3" step="0.05" value="0.9" />
+      </div>
+
+      <!-- 5. Shining Hint Mode (Differentiated Support) -->
+      <div class="setting-group">
+        <div class="setting-label-row">
+          <span>✨ 閃亮提示模式 / Shining Hint Mode</span>
+          <span class="setting-value-pill" id="val-hint-mode">正確答案 / Correct</span>
+        </div>
+        <div class="preset-row" id="presets-hint-mode">
+          <button class="preset-btn" data-gaze-target="hint-mode-correct" data-hint-mode="correct" type="button">
+            🎯 只提示正確答案 / Correct Answer Only
+            <span class="dwell-fill-bar"></span>
+          </button>
+          <button class="preset-btn" data-gaze-target="hint-mode-both" data-hint-mode="both" type="button">
+            👀 同時提示兩個選項 / Both Selections
+            <span class="dwell-fill-bar"></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="settings-footer">
+        <button id="btn-reset-settings" class="action-btn" data-gaze-target="reset-settings" type="button">
+          ↺ 恢復預設 / Reset Defaults
+          <span class="dwell-fill-bar"></span>
+        </button>
+        <button id="btn-close-settings" class="action-btn primary" data-gaze-target="close-settings" type="button">
+          ✓ 關閉設定 / Close Settings
+          <span class="dwell-fill-bar"></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       MODULE 1: PROCEDURAL PHOTOREALISTIC CANVAS ILLUSTRATOR (600x480 HiDPI)
+       Generates 4 studio-quality PNG data URLs at startup — zero external URLs.
+       ========================================================================== */
+    const StageArtwork = {};
+
+    function createStudioCanvas() {
+      const c = document.createElement("canvas");
+      c.width = 600;
+      c.height = 480;
+      const ctx = c.getContext("2d");
+
+      // Soft studio photography backdrop with warm-to-cool depth for high figure-ground separation
+      const bg = ctx.createRadialGradient(300, 210, 40, 300, 240, 390);
+      bg.addColorStop(0, "#2C3545");
+      bg.addColorStop(0.65, "#1B2230");
+      bg.addColorStop(1, "#0E131C");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 600, 480);
+
+      // Soft studio floor surface
+      const floor = ctx.createLinearGradient(0, 340, 0, 480);
+      floor.addColorStop(0, "#222938");
+      floor.addColorStop(1, "#121721");
+      ctx.fillStyle = floor;
+      ctx.fillRect(0, 345, 600, 135);
+
+      return { c, ctx };
+    }
+
+    function drawContactShadow(ctx, x, y, rx, ry, alpha = 0.55) {
+      ctx.save();
+      const grad = ctx.createRadialGradient(x, y, rx * 0.1, x, y, rx);
+      grad.addColorStop(0, `rgba(0, 0, 0, ${alpha})`);
+      grad.addColorStop(0.7, `rgba(0, 0, 0, ${alpha * 0.4})`);
+      grad.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // 1. EGG: Photorealistic warm cream-beige farm egg on minimal straw wisps
+    function renderEggArt() {
+      const { c, ctx } = createStudioCanvas();
+
+      // Subtle natural straw wisps
+      ctx.save();
+      const strawColors = ["#C89F5D", "#A87E3E", "#DFBE82", "#8E6830"];
+      for (let i = 0; i < 24; i++) {
+        ctx.strokeStyle = strawColors[i % strawColors.length];
+        ctx.lineWidth = 2.5 + (i % 3);
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        const sx = 120 + (i * 17) % 360;
+        const sy = 365 + (i * 11) % 38;
+        ctx.moveTo(sx - 55, sy + ((i % 2 === 0 ? 1 : -1) * 14));
+        ctx.quadraticCurveTo(sx, sy - 8, sx + 65, sy + ((i % 3) * 6 - 6));
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      drawContactShadow(ctx, 305, 385, 135, 32, 0.65);
+
+      // Egg anatomical silhouette
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(300, 88);
+      ctx.bezierCurveTo(385, 92, 422, 220, 405, 310);
+      ctx.bezierCurveTo(392, 372, 348, 395, 300, 395);
+      ctx.bezierCurveTo(252, 395, 208, 372, 195, 310);
+      ctx.bezierCurveTo(178, 220, 215, 92, 300, 88);
+      ctx.closePath();
+
+      // 3D directional studio lighting gradient
+      const eggGrad = ctx.createRadialGradient(255, 175, 18, 310, 255, 190);
+      eggGrad.addColorStop(0, "#FFF9EE");
+      eggGrad.addColorStop(0.28, "#F5E1C3");
+      eggGrad.addColorStop(0.68, "#D9B282");
+      eggGrad.addColorStop(0.92, "#9F764A");
+      eggGrad.addColorStop(1, "#7B5733");
+      ctx.fillStyle = eggGrad;
+      ctx.fill();
+
+      // Clip to egg for subtle pores, speckles & warm bounce light
+      ctx.clip();
+
+      // Warm floor bounce light on underside
+      const bounce = ctx.createRadialGradient(310, 405, 10, 310, 390, 115);
+      bounce.addColorStop(0, "rgba(255, 226, 175, 0.48)");
+      bounce.addColorStop(1, "rgba(255, 226, 175, 0)");
+      ctx.fillStyle = bounce;
+      ctx.fillRect(170, 290, 260, 120);
+
+      // Natural eggshell speckles & micro-pores
+      let seed = 42;
+      const rand = () => {
+        seed = (seed * 16807) % 2147483647;
+        return (seed - 1) / 2147483646;
+      };
+      for (let i = 0; i < 240; i++) {
+        const px = 185 + rand() * 230;
+        const py = 95 + rand() * 295;
+        const r = 0.7 + rand() * 2.1;
+        ctx.fillStyle = rand() > 0.35
+          ? `rgba(120, 75, 38, ${0.08 + rand() * 0.18})`
+          : `rgba(255, 250, 240, ${0.12 + rand() * 0.16})`;
+        ctx.beginPath();
+        ctx.arc(px, py, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Soft specular sheen
+      const spec = ctx.createRadialGradient(250, 165, 4, 255, 175, 58);
+      spec.addColorStop(0, "rgba(255, 255, 255, 0.65)");
+      spec.addColorStop(1, "rgba(255, 255, 255, 0)");
+      ctx.fillStyle = spec;
+      ctx.beginPath();
+      ctx.ellipse(252, 172, 34, 52, -0.35, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+      return c.toDataURL("image/png");
+    }
+
+    // 2. HATCHING: Cracked eggshell with realistic damp-downy yellow baby chick emerging
+    function renderHatchingArt() {
+      const { c, ctx } = createStudioCanvas();
+      drawContactShadow(ctx, 300, 395, 155, 34, 0.65);
+
+      // Back interior of bottom eggshell (pale cream inner membrane)
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(190, 265);
+      ctx.lineTo(222, 290);
+      ctx.lineTo(255, 255);
+      ctx.lineTo(298, 288);
+      ctx.lineTo(345, 252);
+      ctx.lineTo(378, 285);
+      ctx.lineTo(412, 260);
+      ctx.bezierCurveTo(418, 355, 368, 400, 300, 400);
+      ctx.bezierCurveTo(232, 400, 182, 355, 190, 265);
+      ctx.closePath();
+      const innerGrad = ctx.createLinearGradient(300, 245, 300, 360);
+      innerGrad.addColorStop(0, "#D8C8B0");
+      innerGrad.addColorStop(1, "#A69074");
+      ctx.fillStyle = innerGrad;
+      ctx.fill();
+      ctx.restore();
+
+      // Emerging Baby Chick (head, shoulder, tiny wing)
+      ctx.save();
+      // Body/shoulders inside shell
+      const chickBodyGrad = ctx.createRadialGradient(285, 225, 15, 300, 255, 105);
+      chickBodyGrad.addColorStop(0, "#FFF29C");
+      chickBodyGrad.addColorStop(0.55, "#F6C934");
+      chickBodyGrad.addColorStop(1, "#B88112");
+      ctx.fillStyle = chickBodyGrad;
+      ctx.beginPath();
+      ctx.ellipse(302, 262, 82, 74, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Head
+      const headGrad = ctx.createRadialGradient(278, 158, 12, 298, 185, 82);
+      headGrad.addColorStop(0, "#FFF6B3");
+      headGrad.addColorStop(0.55, "#FAD241");
+      headGrad.addColorStop(1, "#C48A14");
+      ctx.fillStyle = headGrad;
+      ctx.beginPath();
+      ctx.ellipse(298, 182, 72, 66, -0.05, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Damp downy feather strokes around head & cheek
+      let seed = 99;
+      const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+      for (let i = 0; i < 220; i++) {
+        const angle = rand() * Math.PI * 2;
+        const dist = 42 + rand() * 34;
+        const fx = 298 + Math.cos(angle) * dist;
+        const fy = 186 + Math.sin(angle) * (dist * 0.92);
+        ctx.strokeStyle = rand() > 0.4 ? "rgba(255, 244, 175, 0.72)" : "rgba(196, 138, 20, 0.55)";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(fx, fy);
+        ctx.lineTo(fx + Math.cos(angle) * 11, fy + Math.sin(angle) * 11);
+        ctx.stroke();
+      }
+
+      // Tiny emerging wing on left
+      ctx.fillStyle = "#E6B322";
+      ctx.beginPath();
+      ctx.ellipse(238, 255, 28, 18, -0.45, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Glossy realistic black eye with white catchlight
+      ctx.fillStyle = "#121212";
+      ctx.beginPath();
+      ctx.arc(328, 172, 11.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#FFFFFF";
+      ctx.beginPath();
+      ctx.arc(332, 168, 4.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,0.5)";
+      ctx.beginPath();
+      ctx.arc(324, 177, 1.8, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Delicate orange-pink beak
+      const beakGrad = ctx.createLinearGradient(358, 178, 396, 198);
+      beakGrad.addColorStop(0, "#FF9E5E");
+      beakGrad.addColorStop(1, "#D96628");
+      ctx.fillStyle = beakGrad;
+      ctx.beginPath();
+      ctx.moveTo(356, 177);
+      ctx.quadraticCurveTo(385, 180, 396, 192);
+      ctx.lineTo(358, 198);
+      ctx.closePath();
+      ctx.fill();
+      // Lower beak
+      ctx.fillStyle = "#C2551D";
+      ctx.beginPath();
+      ctx.moveTo(358, 197);
+      ctx.lineTo(386, 195);
+      ctx.lineTo(360, 207);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      // Front jagged half of cracked eggshell overlapping chick
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(188, 265);
+      ctx.lineTo(218, 304);
+      ctx.lineTo(254, 268);
+      ctx.lineTo(295, 312);
+      ctx.lineTo(338, 266);
+      ctx.lineTo(374, 302);
+      ctx.lineTo(412, 262);
+      ctx.bezierCurveTo(416, 360, 368, 402, 300, 402);
+      ctx.bezierCurveTo(232, 402, 184, 360, 188, 265);
+      ctx.closePath();
+
+      const shellGrad = ctx.createRadialGradient(255, 310, 15, 300, 340, 150);
+      shellGrad.addColorStop(0, "#FFF4E0");
+      shellGrad.addColorStop(0.55, "#DCBA8E");
+      shellGrad.addColorStop(1, "#8D663D");
+      ctx.fillStyle = shellGrad;
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = "#FBF2E3";
+      ctx.stroke();
+      ctx.restore();
+
+      // Scattered tiny shell fragments on studio floor
+      const frags = [
+        [[145, 382], [172, 376], [166, 396]],
+        [[430, 380], [458, 372], [462, 394], [438, 398]],
+        [[215, 412], [238, 408], [232, 422]]
+      ];
+      frags.forEach(poly => {
+        ctx.fillStyle = "#E6CAA3";
+        ctx.beginPath();
+        poly.forEach((p, idx) => idx === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1]));
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = "#9C7549";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      });
+
+      return c.toDataURL("image/png");
+    }
+
+    // 3. LITTLE YELLOW CHICKEN: Fluffy golden-yellow baby chick in 3/4 profile
+    function renderChickArt() {
+      const { c, ctx } = createStudioCanvas();
+      drawContactShadow(ctx, 305, 408, 128, 26, 0.62);
+
+      // Slender baby legs & toes
+      ctx.save();
+      ctx.strokeStyle = "#D9822B";
+      ctx.lineWidth = 7.5;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      // Back leg
+      ctx.beginPath();
+      ctx.moveTo(278, 328); ctx.lineTo(270, 390);
+      ctx.moveTo(270, 390); ctx.lineTo(242, 402);
+      ctx.moveTo(270, 390); ctx.lineTo(282, 406);
+      ctx.moveTo(270, 390); ctx.lineTo(304, 398);
+      ctx.stroke();
+      // Front leg
+      ctx.strokeStyle = "#F09B3E";
+      ctx.beginPath();
+      ctx.moveTo(324, 330); ctx.lineTo(322, 396);
+      ctx.moveTo(322, 396); ctx.lineTo(296, 408);
+      ctx.moveTo(322, 396); ctx.lineTo(334, 412);
+      ctx.moveTo(322, 396); ctx.lineTo(360, 402);
+      ctx.stroke();
+      ctx.restore();
+
+      // Fluffy body base
+      const bodyGrad = ctx.createRadialGradient(272, 238, 20, 295, 275, 130);
+      bodyGrad.addColorStop(0, "#FFF7B2");
+      bodyGrad.addColorStop(0.5, "#FBD13D");
+      bodyGrad.addColorStop(0.88, "#D49615");
+      bodyGrad.addColorStop(1, "#9E6A08");
+      ctx.fillStyle = bodyGrad;
+      ctx.beginPath();
+      ctx.ellipse(290, 278, 108, 86, -0.15, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Fluffy head base
+      const headGrad = ctx.createRadialGradient(328, 138, 12, 344, 164, 78);
+      headGrad.addColorStop(0, "#FFF9C4");
+      headGrad.addColorStop(0.55, "#FCD647");
+      headGrad.addColorStop(1, "#C98D12");
+      ctx.fillStyle = headGrad;
+      ctx.beginPath();
+      ctx.arc(344, 166, 68, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Layered fine soft downy feather strokes (fuzzy halo & texture)
+      let seed = 777;
+      const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+      for (let i = 0; i < 420; i++) {
+        const isHead = i < 160;
+        const cx = isHead ? 344 : 290;
+        const cy = isHead ? 166 : 278;
+        const rx = isHead ? 68 : 108;
+        const ry = isHead ? 68 : 86;
+        const angle = rand() * Math.PI * 2;
+        const dist = 0.62 + rand() * 0.42;
+        const fx = cx + Math.cos(angle) * rx * dist;
+        const fy = cy + Math.sin(angle) * ry * dist;
+        ctx.strokeStyle = rand() > 0.35
+          ? `rgba(255, 246, 175, ${0.45 + rand() * 0.45})`
+          : `rgba(210, 148, 22, ${0.35 + rand() * 0.35})`;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(fx, fy);
+        ctx.lineTo(fx + Math.cos(angle) * 12, fy + Math.sin(angle) * 12);
+        ctx.stroke();
+      }
+
+      // Soft wing contour
+      ctx.fillStyle = "rgba(222, 165, 24, 0.45)";
+      ctx.beginPath();
+      ctx.ellipse(274, 278, 56, 36, 0.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Glossy dark eye + crisp white catchlight
+      ctx.fillStyle = "#111111";
+      ctx.beginPath();
+      ctx.arc(368, 152, 11.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#FFFFFF";
+      ctx.beginPath();
+      ctx.arc(372, 148, 4.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Pinkish-orange beak
+      const beakG = ctx.createLinearGradient(402, 156, 444, 174);
+      beakG.addColorStop(0, "#FFA366");
+      beakG.addColorStop(1, "#D66024");
+      ctx.fillStyle = beakG;
+      ctx.beginPath();
+      ctx.moveTo(400, 154);
+      ctx.quadraticCurveTo(432, 156, 446, 169);
+      ctx.lineTo(402, 177);
+      ctx.closePath();
+      ctx.fill();
+
+      return c.toDataURL("image/png");
+    }
+
+    // 4. BIG WHITE CHICKEN: Full-grown white hen in 3/4 profile with red comb & wattle
+    function renderChickenArt() {
+      const { c, ctx } = createStudioCanvas();
+      drawContactShadow(ctx, 300, 418, 155, 28, 0.65);
+
+      // Sturdy realistic scaly yellow-ochre legs & feet
+      ctx.save();
+      ctx.strokeStyle = "#C99238";
+      ctx.lineWidth = 10;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      // Back leg
+      ctx.beginPath();
+      ctx.moveTo(274, 326); ctx.lineTo(266, 398);
+      ctx.moveTo(266, 398); ctx.lineTo(232, 412);
+      ctx.moveTo(266, 398); ctx.lineTo(278, 416);
+      ctx.moveTo(266, 398); ctx.lineTo(306, 408);
+      ctx.stroke();
+      // Front leg
+      ctx.strokeStyle = "#E0A84B";
+      ctx.beginPath();
+      ctx.moveTo(324, 330); ctx.lineTo(322, 402);
+      ctx.moveTo(322, 402); ctx.lineTo(288, 416);
+      ctx.moveTo(322, 402); ctx.lineTo(338, 420);
+      ctx.moveTo(322, 402); ctx.lineTo(372, 408);
+      ctx.stroke();
+      ctx.restore();
+
+      // Tail feathers (layered white-pearl plumes)
+      ctx.save();
+      for (let i = 0; i < 6; i++) {
+        ctx.fillStyle = i % 2 === 0 ? "#F4F6F9" : "#D6DCE6";
+        ctx.beginPath();
+        ctx.ellipse(166 + i * 6, 202 + i * 10, 56, 18, -0.68 + i * 0.14, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.45)";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Main hen body & chest
+      ctx.save();
+      const henGrad = ctx.createRadialGradient(295, 220, 25, 300, 275, 165);
+      henGrad.addColorStop(0, "#FFFFFF");
+      henGrad.addColorStop(0.55, "#F1F5F9");
+      henGrad.addColorStop(0.88, "#CBD5E1");
+      henGrad.addColorStop(1, "#94A3B8");
+      ctx.fillStyle = henGrad;
+      ctx.beginPath();
+      ctx.moveTo(175, 232);
+      ctx.bezierCurveTo(220, 215, 290, 205, 355, 180);
+      ctx.bezierCurveTo(418, 180, 432, 265, 402, 315);
+      ctx.bezierCurveTo(368, 358, 258, 362, 206, 322);
+      ctx.bezierCurveTo(168, 294, 152, 252, 175, 232);
+      ctx.closePath();
+      ctx.fill();
+
+      // Neck & head
+      const neckGrad = ctx.createRadialGradient(368, 138, 10, 380, 168, 76);
+      neckGrad.addColorStop(0, "#FFFFFF");
+      neckGrad.addColorStop(0.7, "#E2E8F0");
+      neckGrad.addColorStop(1, "#B8C4D4");
+      ctx.fillStyle = neckGrad;
+      ctx.beginPath();
+      ctx.ellipse(376, 174, 42, 58, 0.22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(392, 126, 36, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Folded wing coverts (layered feather arcs)
+      const wingGrad = ctx.createLinearGradient(230, 232, 330, 322);
+      wingGrad.addColorStop(0, "#FFFFFF");
+      wingGrad.addColorStop(1, "#CBD5E1");
+      ctx.fillStyle = wingGrad;
+      ctx.beginPath();
+      ctx.ellipse(282, 272, 78, 46, 0.14, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.55)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Subtle feather layer lines on wing
+      for (let i = 0; i < 4; i++) {
+        ctx.beginPath();
+        ctx.arc(265 + i * 16, 268 + i * 4, 24, 0.2, 2.2);
+        ctx.stroke();
+      }
+
+      // Fleshy crimson-red comb on top of head
+      const combGrad = ctx.createLinearGradient(365, 62, 405, 110);
+      combGrad.addColorStop(0, "#EF4444");
+      combGrad.addColorStop(1, "#991B1B");
+      ctx.fillStyle = combGrad;
+      ctx.beginPath();
+      ctx.moveTo(356, 108);
+      ctx.bezierCurveTo(350, 72, 372, 68, 376, 86);
+      ctx.bezierCurveTo(380, 58, 402, 62, 402, 84);
+      ctx.bezierCurveTo(412, 68, 426, 80, 415, 104);
+      ctx.closePath();
+      ctx.fill();
+
+      // Red wattle under beak
+      ctx.fillStyle = "#DC2626";
+      ctx.beginPath();
+      ctx.ellipse(418, 152, 10, 16, 0.15, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Pale yellow-ochre beak
+      ctx.fillStyle = "#EAB308";
+      ctx.beginPath();
+      ctx.moveTo(422, 120);
+      ctx.quadraticCurveTo(450, 124, 462, 136);
+      ctx.lineTo(422, 140);
+      ctx.closePath();
+      ctx.fill();
+
+      // Realistic warm amber-orange eye with dark pupil & catchlight
+      ctx.fillStyle = "#D97706";
+      ctx.beginPath();
+      ctx.arc(404, 122, 8.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#0F172A";
+      ctx.beginPath();
+      ctx.arc(405, 122, 4.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#FFFFFF";
+      ctx.beginPath();
+      ctx.arc(407, 119.5, 2.1, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      return c.toDataURL("image/png");
+    }
+
+    function initArtwork() {
+      StageArtwork.egg = renderEggArt();
+      StageArtwork.hatching = renderHatchingArt();
+      StageArtwork.chick = renderChickArt();
+      StageArtwork.chicken = renderChickenArt();
+    }
+
+    /* ==========================================================================
+       MODULE 2: GAME DATA & BILINGUAL CONTENT (CANTONESE DEFAULT)
+       ========================================================================== */
+    const STAGES = [
+      {
+        id: "egg",
+        num: 1,
+        zh: "雞蛋",
+        en: "Egg",
+        descZh: "第一步，雞蛋。雞媽媽生咗一隻雞蛋。",
+        descEn: "Step 1: Egg. The mother hen lays an egg."
+      },
+      {
+        id: "hatching",
+        num: 2,
+        zh: "破殼而出",
+        en: "Coming out from egg",
+        descZh: "第二步，破殼而出。小雞啄開蛋殼出嚟喇。",
+        descEn: "Step 2: Coming out from egg. The baby chick cracks the shell and hatches out."
+      },
+      {
+        id: "chick",
+        num: 3,
+        zh: "黃色小雞",
+        en: "Little Yellow Chicken",
+        descZh: "第三步，黃色小雞。佢係一隻毛茸茸嘅黃色小雞。",
+        descEn: "Step 3: Little yellow chicken. It is a fluffy little yellow chick."
+      },
+      {
+        id: "chicken",
+        num: 4,
+        zh: "白色大雞",
+        en: "Big White Chicken",
+        descZh: "第四步，白色大雞。小雞長大變成白色嘅大雞喇。",
+        descEn: "Step 4: Big white chicken. The chick grows into a big white chicken."
+      }
+    ];
+
+    const STEPS = [
+      { id: 0, type: "learn", zh: "1. 學習", en: "1. Learn" },
+      { id: 1, type: "quiz", missingIndex: 0, zh: "2. 第1題", en: "2. Q1" }, // Hides Stage 1 (Egg)
+      { id: 2, type: "quiz", missingIndex: 1, zh: "3. 第2題", en: "3. Q2" }, // Hides Stage 2 (Hatching)
+      { id: 3, type: "quiz", missingIndex: 2, zh: "4. 第3題", en: "4. Q3" }, // Hides Stage 3 (Little Yellow Chicken)
+      { id: 4, type: "quiz", missingIndex: 3, zh: "5. 第4題", en: "5. Q4" }  // Hides Stage 4 (Big White Chicken)
+    ];
+
+    /* ==========================================================================
+       MODULE 3: PERSISTENT SETTINGS & STATE
+       ========================================================================== */
+    const DEFAULT_SETTINGS = {
+      dwellTime: 1.5,
+      theme: "original",
+      accent: "#FFD600",
+      imgContrast: 105,
+      objSize: 100,
+      lang: "both",        // 'both' (Cantonese+EN, speaks Cantonese) | 'zh' (Cantonese) | 'en' (English)
+      zhAccent: "zh-HK",   // Default Cantonese (zh-HK)
+      voiceURI: "",        // Optional manual voice override
+      speechRate: 0.9,     // Clear 0.9x default
+      hintMode: "correct"  // 'correct' (only correct answer shines) | 'both' (both quiz options shine)
+    };
+
+    let settings = loadSettings();
+    let audioUnlocked = false;
+    let currentStep = 0;
+    let listenedStages = new Set();
+    let completedSteps = new Set();
+    let currentQuizState = null; // { missingIndex, options: [stageIdx, stageIdx], solved: bool, animating: bool }
+    let lastSpoken = { zh: "", en: "" };
+    let readAllActive = false;
+
+    function loadSettings() {
+      try {
+        const raw = localStorage.getItem("chicken_eyegaze_settings_v2");
+        return raw ? { ...DEFAULT_SETTINGS, ...JSON.parse(raw) } : { ...DEFAULT_SETTINGS };
+      } catch (e) {
+        return { ...DEFAULT_SETTINGS };
+      }
+    }
+
+    function saveSettings() {
+      try {
+        localStorage.setItem("chicken_eyegaze_settings_v2", JSON.stringify(settings));
+      } catch (e) {}
+    }
+
+    function applySettingsToDOM() {
+      document.body.className = `theme-${settings.theme}`;
+      const root = document.documentElement;
+      root.style.setProperty("--accent", settings.accent);
+      root.style.setProperty("--img-contrast", `${settings.imgContrast}%`);
+      root.style.setProperty("--obj-scale", (settings.objSize / 100).toFixed(2));
+      const cursorPx = Math.round(76 * Math.min(1.4, Math.max(0.9, settings.objSize / 100)));
+      root.style.setProperty("--cursor-size", `${cursorPx}px`);
+
+      // Update status strip
+      document.getElementById("dwell-status-text").textContent =
+        `凝視時間 Dwell: ${settings.dwellTime.toFixed(1)}s | 快捷鍵: R / Space 重播`;
+
+      // Update language toggle label
+      const langMap = { zh: "廣東話", en: "English", both: "雙語 (廣東話+EN)" };
+      document.getElementById("lang-toggle-label").textContent = langMap[settings.lang];
+
+      // Update hint mode toggle button & settings pill
+      const isBothHints = settings.hintMode === "both";
+      const hintBtnLabel = document.getElementById("hint-mode-label");
+      if (hintBtnLabel) {
+        hintBtnLabel.textContent = isBothHints
+          ? biText("提示：兩個選項", "Hint: Both")
+          : biText("提示：正確答案", "Hint: Correct");
+      }
+      const hintValPill = document.getElementById("val-hint-mode");
+      if (hintValPill) {
+        hintValPill.textContent = isBothHints
+          ? "兩個選項 / Both"
+          : "正確答案 / Correct";
+      }
+
+      // Sync Settings modal controls
+      document.getElementById("range-dwell").value = settings.dwellTime;
+      document.getElementById("val-dwell").textContent = `${settings.dwellTime.toFixed(1)}s`;
+      document.getElementById("range-contrast").value = settings.imgContrast;
+      document.getElementById("val-contrast").textContent = `${settings.imgContrast}%`;
+      document.getElementById("range-size").value = settings.objSize;
+      document.getElementById("val-size").textContent = `${settings.objSize}%`;
+      document.getElementById("range-rate").value = settings.speechRate;
+      document.getElementById("val-rate").textContent = `${settings.speechRate.toFixed(2)}x`;
+      document.getElementById("input-accent-color").value = settings.accent;
+
+      document.querySelectorAll("#presets-dwell .preset-btn").forEach(b => {
+        b.classList.toggle("selected", Math.abs(parseFloat(b.dataset.dwell) - settings.dwellTime) < 0.05);
+      });
+      document.querySelectorAll("#presets-theme .preset-btn").forEach(b => {
+        b.classList.toggle("selected", b.dataset.theme === settings.theme);
+      });
+      document.querySelectorAll("#presets-accent .swatch-btn").forEach(b => {
+        b.classList.toggle("selected", b.dataset.accent.toLowerCase() === settings.accent.toLowerCase());
+      });
+      document.querySelectorAll("#presets-size .preset-btn").forEach(b => {
+        b.classList.toggle("selected", parseInt(b.dataset.size, 10) === settings.objSize);
+      });
+      document.querySelectorAll("#presets-lang .preset-btn").forEach(b => {
+        b.classList.toggle("selected", b.dataset.lang === settings.lang);
+      });
+      document.querySelectorAll("#presets-zh-accent .preset-btn").forEach(b => {
+        b.classList.toggle("selected", b.dataset.zh === settings.zhAccent);
+      });
+      document.querySelectorAll("#presets-hint-mode .preset-btn").forEach(b => {
+        b.classList.toggle("selected", b.dataset.hintMode === settings.hintMode);
+      });
+      const voiceSelect = document.getElementById("select-voice");
+      if (voiceSelect && settings.voiceURI) {
+        voiceSelect.value = settings.voiceURI;
+      }
+
+      renderTopBar();
+    }
+
+    /* ==========================================================================
+       MODULE 4: WEB AUDIO API SOUND EFFECTS & CANTONESE SPEECH ENGINE
+       ========================================================================== */
+    let audioCtx = null;
+    let speechToken = 0;
+
+    function unlockAudio() {
+      audioUnlocked = true;
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          if (!audioCtx) audioCtx = new AudioContextClass();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+        }
+      } catch (e) {}
+      try {
+        if ("speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+        }
+      } catch (e) {}
+    }
+
+    function playTone(freq, duration = 0.18, type = "sine", gainVal = 0.16, startOffset = 0) {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx) audioCtx = new AudioContextClass();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+
+        const now = audioCtx.currentTime + startOffset;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      } catch (e) {}
+    }
+
+    function playChime() {
+      playTone(587.33, 0.18, "sine", 0.14, 0);
+      playTone(880.0, 0.24, "sine", 0.14, 0.09);
+    }
+
+    function playSuccessChord() {
+      playTone(523.25, 0.22, "triangle", 0.16, 0);
+      playTone(659.25, 0.22, "triangle", 0.16, 0.09);
+      playTone(783.99, 0.25, "triangle", 0.16, 0.18);
+      playTone(1046.5, 0.42, "triangle", 0.18, 0.27);
+    }
+
+    function playGentleError() {
+      playTone(310, 0.22, "sine", 0.12, 0);
+      playTone(255, 0.28, "sine", 0.12, 0.14);
+    }
+
+    const CANTONESE_VOICE_KEYWORDS = [
+      "cantonese", "粵語", "廣東話", "hong kong",
+      "sinji", "sin-ji", "hiumaan", "hiugaai", "wanlung", "tracy", "danny"
+    ];
+
+    function isCantoneseVoice(v) {
+      if (!v) return false;
+      const lang = (v.lang || "").toLowerCase();
+      const name = (v.name || "").toLowerCase();
+      if (lang.startsWith("zh-hk") || lang.startsWith("zh_hk") || lang.startsWith("yue")) {
+        return true;
+      }
+      return CANTONESE_VOICE_KEYWORDS.some(k => name.includes(k));
+    }
+
+    function populateVoiceList() {
+      const select = document.getElementById("select-voice");
+      if (!select || !("speechSynthesis" in window)) return;
+      const voices = window.speechSynthesis.getVoices();
+      if (!voices.length) return;
+
+      const currentVal = settings.voiceURI || "";
+      select.innerHTML = `<option value="">自動偵測廣東話語音 (Auto Cantonese zh-HK)</option>`;
+
+      // Sort Cantonese voices to the top
+      const sorted = [...voices].sort((a, b) => {
+        const aC = isCantoneseVoice(a) ? 0 : 1;
+        const bC = isCantoneseVoice(b) ? 0 : 1;
+        if (aC !== bC) return aC - bC;
+        return (a.lang || "").localeCompare(b.lang || "");
+      });
+
+      sorted.forEach(v => {
+        const opt = document.createElement("option");
+        opt.value = v.voiceURI;
+        const badge = isCantoneseVoice(v) ? "⭐ [廣東話] " : "";
+        opt.textContent = `${badge}${v.name} (${v.lang})`;
+        select.appendChild(opt);
+      });
+
+      select.value = currentVal;
+    }
+
+    function pickVoice(langPrefix) {
+      const voices = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+      if (!voices.length) return null;
+
+      // Respect manual user voice choice if it matches the requested language group
+      if (settings.voiceURI) {
+        const chosen = voices.find(v => v.voiceURI === settings.voiceURI);
+        if (chosen) return chosen;
+      }
+
+      // Priority Cantonese (zh-HK) detection
+      if (langPrefix.toLowerCase() === "zh-hk") {
+        const exactHK = voices.find(v => {
+          const l = (v.lang || "").toLowerCase();
+          return l === "zh-hk" || l === "zh_hk" || l.startsWith("yue");
+        });
+        if (exactHK) return exactHK;
+
+        const keywordHK = voices.find(v => isCantoneseVoice(v));
+        if (keywordHK) return keywordHK;
+      }
+
+      const exact = voices.find(v => v.lang && v.lang.toLowerCase() === langPrefix.toLowerCase());
+      if (exact) return exact;
+      const shortPrefix = langPrefix.split("-")[0].toLowerCase();
+      return voices.find(v => v.lang && v.lang.toLowerCase().startsWith(shortPrefix)) || null;
+    }
+
+    function setSpeakingUI(isSpeaking, text = "") {
+      const ind = document.getElementById("speech-indicator");
+      const label = document.getElementById("speech-status-text");
+      ind.classList.toggle("speaking", isSpeaking);
+      label.textContent = isSpeaking
+        ? `🔊 正在朗讀 / Speaking: ${text.slice(0, 32)}${text.length > 32 ? "..." : ""}`
+        : "廣東話語音就緒 / Cantonese Audio Ready";
+    }
+
+    function speakBilingual(zhText, enText, onDone = null, saveAsLast = true) {
+      if (saveAsLast) lastSpoken = { zh: zhText, en: enText };
+      if (!("speechSynthesis" in window)) {
+        if (onDone) onDone();
+        return;
+      }
+
+      window.speechSynthesis.cancel();
+      const myToken = ++speechToken;
+
+      const queue = [];
+      // Default 'both' & 'zh' modes speak Cantonese (zh-HK); 'en' mode speaks English
+      if (settings.lang === "en") {
+        if (enText) queue.push({ text: enText, lang: "en-US" });
+      } else {
+        if (zhText) queue.push({ text: zhText, lang: settings.zhAccent || "zh-HK" });
+      }
+
+      if (!queue.length) {
+        if (onDone) onDone();
+        return;
+      }
+
+      function nextItem(idx) {
+        if (myToken !== speechToken) return;
+        if (idx >= queue.length) {
+          setSpeakingUI(false);
+          if (onDone) onDone();
+          return;
+        }
+        const item = queue[idx];
+        const utter = new SpeechSynthesisUtterance(item.text);
+        utter.lang = item.lang;
+        utter.rate = settings.speechRate;
+        const v = pickVoice(item.lang);
+        if (v) utter.voice = v;
+
+        utter.onstart = () => {
+          if (myToken === speechToken) setSpeakingUI(true, item.text);
+        };
+        utter.onend = () => nextItem(idx + 1);
+        utter.onerror = () => nextItem(idx + 1);
+        window.speechSynthesis.speak(utter);
+      }
+
+      nextItem(0);
+    }
+
+    /* ==========================================================================
+       MODULE 5: HELPER FOR BILINGUAL TEXT FORMATTING
+       ========================================================================== */
+    function biText(zh, en, sep = " / ") {
+      if (settings.lang === "zh") return zh;
+      if (settings.lang === "en") return en;
+      return `${zh}${sep}${en}`;
+    }
+
+    /* ==========================================================================
+       MODULE 6: RENDER TOP BAR & GAME PAGES
+       ========================================================================== */
+    function renderTopBar() {
+      const nav = document.getElementById("step-nav-group");
+      nav.innerHTML = "";
+      STEPS.forEach(step => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "nav-btn"
+          + (step.id === currentStep ? " active" : "")
+          + (completedSteps.has(step.id) ? " completed" : "");
+        btn.dataset.gazeTarget = `step-${step.id}`;
+        btn.innerHTML = `${biText(step.zh, step.en)}<span class="dwell-fill-bar"></span>`;
+        nav.appendChild(btn);
+      });
+    }
+
+    function goToStep(stepIdx) {
+      readAllActive = false;
+      currentStep = stepIdx;
+      clearShiningHints();
+      resetIdleTimer();
+      renderTopBar();
+
+      if (STEPS[stepIdx].type === "learn") {
+        renderLearnPage();
+      } else {
+        renderQuizPage(stepIdx);
+      }
+    }
+
+    // PAGE 1: LEARN THE 4 STAGES
+    function renderLearnPage() {
+      const stageEl = document.getElementById("game-stage");
+      stageEl.innerHTML = `
+        <div class="stage-header">
+          <h1 class="stage-title">${biText("認識雞的生命週期（4個階段）", "Learn the Chicken Life Cycle (4 Stages)")}</h1>
+          <p class="stage-instruction">${biText("用眼睛望實每一張圖片，聽下小雞係點樣長大嘅！", "Look at each picture with your eyes to hear how a chicken grows!")}</p>
+        </div>
+        <div class="cycle-row" id="learn-cycle-row"></div>
+        <div class="action-row">
+          <button id="btn-read-all" class="action-btn" data-gaze-target="read-all" type="button">
+            🔊 ${biText("全部朗讀", "Read All")}
+            <span class="dwell-fill-bar"></span>
+          </button>
+          <button id="btn-start-quiz" class="action-btn primary" data-gaze-target="start-quiz" type="button">
+            ${biText("開始答題 →", "Start Quiz →")}
+            <span class="dwell-fill-bar"></span>
+          </button>
+        </div>
+      `;
+
+      const row = document.getElementById("learn-cycle-row");
+      STAGES.forEach((st, idx) => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "stage-card" + (listenedStages.has(st.id) ? " listened" : "");
+        card.id = `learn-card-${idx}`;
+        card.dataset.gazeTarget = `learn-stage-${idx}`;
+        card.innerHTML = `
+          <span class="stage-badge">${st.num}</span>
+          <span class="listened-badge" aria-label="已听">✓</span>
+          <div class="stage-img-wrap">
+            <img class="stage-img" src="${StageArtwork[st.id]}" alt="${st.zh} ${st.en}" />
+          </div>
+          <div class="stage-label">
+            ${settings.lang !== "en" ? st.zh : st.en}
+            ${settings.lang === "both" ? `<span class="stage-sublabel">${st.en}</span>` : ""}
+          </div>
+          <span class="dwell-fill-bar"></span>
+        `;
+        row.appendChild(card);
+
+        if (idx < STAGES.length - 1) {
+          const arrow = document.createElement("div");
+          arrow.className = "cycle-arrow";
+          arrow.setAttribute("aria-hidden", "true");
+          arrow.textContent = "→";
+          row.appendChild(arrow);
+        }
+      });
+
+      if (audioUnlocked) {
+        speakBilingual(
+          "歡迎來到雞的生命週期。用眼睛望實下面四張圖片，聽下雞蛋係點樣一步一步長大變成白色大雞啦。",
+          "Welcome to the life cycle of a chicken. Look at each of the four pictures to hear how an egg grows into a big white chicken."
+        );
+      }
+    }
+
+    function handleLearnStageSelect(idx) {
+      readAllActive = false;
+      const st = STAGES[idx];
+      listenedStages.add(st.id);
+      if (listenedStages.size === 4) {
+        completedSteps.add(0);
+        renderTopBar();
+      }
+      playChime();
+      clearShiningHints();
+      resetIdleTimer();
+
+      document.querySelectorAll(".stage-card").forEach(c => c.classList.remove("active-speaking"));
+      const card = document.getElementById(`learn-card-${idx}`);
+      if (card) {
+        card.classList.add("listened", "active-speaking");
+      }
+
+      speakBilingual(st.descZh, st.descEn, () => {
+        if (card) card.classList.remove("active-speaking");
+      });
+    }
+
+    function handleReadAllStages() {
+      readAllActive = true;
+      clearShiningHints();
+      resetIdleTimer();
+      let idx = 0;
+
+      function readNext() {
+        if (!readAllActive || currentStep !== 0) return;
+        if (idx >= STAGES.length) {
+          readAllActive = false;
+          completedSteps.add(0);
+          renderTopBar();
+          document.querySelectorAll(".stage-card").forEach(c => c.classList.remove("active-speaking"));
+          return;
+        }
+        const st = STAGES[idx];
+        listenedStages.add(st.id);
+        document.querySelectorAll(".stage-card").forEach(c => c.classList.remove("active-speaking"));
+        const card = document.getElementById(`learn-card-${idx}`);
+        if (card) card.classList.add("listened", "active-speaking");
+        playChime();
+        speakBilingual(st.descZh, st.descEn, () => {
+          idx++;
+          setTimeout(readNext, 350);
+        }, false);
+      }
+
+      readNext();
+    }
+
+    // PAGES 2-5: FILL-IN-THE-BLANK PHOTO QUESTIONS
+    function renderQuizPage(stepIdx) {
+      const step = STEPS[stepIdx];
+      const missingIndex = step.missingIndex;
+
+      // Pick 1 distractor from the other 3 stages
+      const otherIndices = [0, 1, 2, 3].filter(i => i !== missingIndex);
+      const distractorIndex = otherIndices[Math.floor(Math.random() * otherIndices.length)];
+      const options = Math.random() < 0.5
+        ? [missingIndex, distractorIndex]
+        : [distractorIndex, missingIndex];
+
+      currentQuizState = {
+        missingIndex,
+        options,
+        solved: false,
+        animating: false
+      };
+
+      const stageEl = document.getElementById("game-stage");
+      stageEl.innerHTML = `
+        <div class="stage-header">
+          <h1 class="stage-title">${biText(`圖片填充題 (${stepIdx}/4)：漏咗邊一個階段？`, `Photo Quiz (${stepIdx}/4): Which stage is missing?`)}</h1>
+          <p class="stage-instruction">${biText("用眼睛望實下面正確嘅圖片，佢會自動飛上去空位度！", "Look at the correct picture below and it will fly into the missing spot!")}</p>
+        </div>
+        <div class="cycle-row" id="quiz-cycle-row"></div>
+        <div id="quiz-feedback" class="feedback-banner"></div>
+        <div class="quiz-options-section" id="quiz-options-section">
+          <div class="quiz-options-prompt">${biText("👇 揀出正確嘅圖片（2揀1）", "👇 Choose the correct picture (1 of 2)")}</div>
+          <div class="options-row" id="quiz-options-row"></div>
+        </div>
+        <div class="action-row" id="quiz-next-row" style="display:none;"></div>
+      `;
+
+      // Render 4-stage row with 1 missing blank slot
+      const cycleRow = document.getElementById("quiz-cycle-row");
+      STAGES.forEach((st, idx) => {
+        if (idx === missingIndex) {
+          const slot = document.createElement("div");
+          slot.className = "stage-card missing-slot";
+          slot.id = "missing-slot";
+          slot.innerHTML = `
+            <span class="stage-badge">${st.num}</span>
+            <div class="missing-qmark">?</div>
+            <div class="missing-text">${biText("空缺位置", "Missing Stage")}</div>
+          `;
+          cycleRow.appendChild(slot);
+        } else {
+          const card = document.createElement("div");
+          card.className = "stage-card";
+          card.innerHTML = `
+            <span class="stage-badge">${st.num}</span>
+            <div class="stage-img-wrap">
+              <img class="stage-img" src="${StageArtwork[st.id]}" alt="${st.zh} ${st.en}" />
+            </div>
+            <div class="stage-label">
+              ${settings.lang !== "en" ? st.zh : st.en}
+              ${settings.lang === "both" ? `<span class="stage-sublabel">${st.en}</span>` : ""}
+            </div>
+          `;
+          cycleRow.appendChild(card);
+        }
+
+        if (idx < STAGES.length - 1) {
+          const arrow = document.createElement("div");
+          arrow.className = "cycle-arrow";
+          arrow.setAttribute("aria-hidden", "true");
+          arrow.textContent = "→";
+          cycleRow.appendChild(arrow);
+        }
+      });
+
+      // Render 2 option cards
+      const optionsRow = document.getElementById("quiz-options-row");
+      options.forEach((stageIndex, optPos) => {
+        const st = STAGES[stageIndex];
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "stage-card option-card";
+        btn.id = `option-card-${optPos}`;
+        btn.dataset.gazeTarget = `quiz-opt-${optPos}`;
+        btn.dataset.stageIndex = stageIndex;
+        btn.innerHTML = `
+          <div class="stage-img-wrap">
+            <img class="stage-img" src="${StageArtwork[st.id]}" alt="${st.zh} ${st.en}" />
+          </div>
+          <div class="stage-label">
+            ${settings.lang !== "en" ? st.zh : st.en}
+            ${settings.lang === "both" ? `<span class="stage-sublabel">${st.en}</span>` : ""}
+          </div>
+          <span class="dwell-fill-bar"></span>
+        `;
+        optionsRow.appendChild(btn);
+      });
+
+      if (audioUnlocked) {
+        speakBilingual(
+          "睇下上面漏咗邊一個階段？用眼睛望實正確嘅圖片啦！",
+          "Look at the chicken's life cycle. Which stage is missing? Look at the correct picture to put it into the blank space."
+        );
+      }
+    }
+
+    function handleQuizOptionSelect(optPos) {
+      if (!currentQuizState || currentQuizState.solved || currentQuizState.animating) return;
+
+      const selectedStageIndex = currentQuizState.options[optPos];
+      const optionEl = document.getElementById(`option-card-${optPos}`);
+      const feedbackEl = document.getElementById("quiz-feedback");
+
+      if (selectedStageIndex === currentQuizState.missingIndex) {
+        // CORRECT ANSWER!
+        currentQuizState.animating = true;
+        currentQuizState.solved = true;
+        clearShiningHints();
+        playSuccessChord();
+
+        const st = STAGES[selectedStageIndex];
+        animateCardFlightToSlot(optionEl, document.getElementById("missing-slot"), () => {
+          // Lock the stage card seamlessly into the missing slot
+          const slot = document.getElementById("missing-slot");
+          if (slot) {
+            slot.className = "stage-card solved-card listened";
+            slot.innerHTML = `
+              <span class="stage-badge">${st.num}</span>
+              <span class="listened-badge">✓</span>
+              <div class="stage-img-wrap">
+                <img class="stage-img" src="${StageArtwork[st.id]}" alt="${st.zh} ${st.en}" />
+              </div>
+              <div class="stage-label">
+                ${settings.lang !== "en" ? st.zh : st.en}
+                ${settings.lang === "both" ? `<span class="stage-sublabel">${st.en}</span>` : ""}
+              </div>
+            `;
+          }
+
+          currentQuizState.animating = false;
+          completedSteps.add(currentStep);
+          renderTopBar();
+
+          // Show success banner & Next/Finish button
+          feedbackEl.className = "feedback-banner visible";
+          feedbackEl.textContent = biText(
+            `🎉 好叻呀！啱晒！呢個就係${st.zh}！`,
+            `🎉 Awesome! Correct! This is ${st.en}!`
+          );
+
+          const nextRow = document.getElementById("quiz-next-row");
+          nextRow.style.display = "flex";
+          if (currentStep < STEPS.length - 1) {
+            nextRow.innerHTML = `
+              <button class="action-btn primary" data-gaze-target="next-step" type="button">
+                ${biText("下一題 →", "Next →")}
+                <span class="dwell-fill-bar"></span>
+              </button>
+            `;
+          } else {
+            nextRow.innerHTML = `
+              <button class="action-btn primary" data-gaze-target="play-again" type="button">
+                🏆 ${biText("全部完成！再玩一次", "All Done! Play Again")}
+                <span class="dwell-fill-bar"></span>
+              </button>
+            `;
+          }
+
+          speakBilingual(
+            `好叻呀！啱晒！呢個就係${st.zh}！`,
+            `Awesome! That is correct! This is ${st.en}!`
+          );
+        });
+      } else {
+        // WRONG ANSWER — Gentle non-punitive feedback
+        playGentleError();
+        if (optionEl) {
+          optionEl.classList.remove("wrong-shake");
+          void optionEl.offsetWidth;
+          optionEl.classList.add("wrong-shake");
+        }
+        feedbackEl.className = "feedback-banner error-banner visible";
+        feedbackEl.textContent = biText(
+          "💡 差少少呀，試下望另一張圖片啦！",
+          "💡 Almost! Try looking at the other picture!"
+        );
+        speakBilingual(
+          "差少少呀，試下望另一張圖片啦！",
+          "Almost! Try looking at the other picture!"
+        );
+      }
+    }
+
+    // Smooth curved-arc flight animation from option card to missing blank slot
+    function animateCardFlightToSlot(sourceEl, targetEl, onComplete) {
+      if (!sourceEl || !targetEl) {
+        if (onComplete) onComplete();
+        return;
+      }
+
+      const startRect = sourceEl.getBoundingClientRect();
+      const endRect = targetEl.getBoundingClientRect();
+
+      const clone = sourceEl.cloneNode(true);
+      clone.classList.add("flying-card-clone");
+      clone.style.left = `${startRect.left}px`;
+      clone.style.top = `${startRect.top}px`;
+      clone.style.width = `${startRect.width}px`;
+      clone.style.height = `${startRect.height}px`;
+      document.body.appendChild(clone);
+
+      sourceEl.classList.add("hidden-after-fly");
+
+      const duration = 760;
+      const startTime = performance.now();
+
+      function step(now) {
+        const rawT = Math.min(1, (now - startTime) / duration);
+        // Ease in-out cubic
+        const t = rawT < 0.5 ? 4 * rawT * rawT * rawT : 1 - Math.pow(-2 * rawT + 2, 3) / 2;
+
+        // Curved arc lift
+        const arcLift = Math.sin(rawT * Math.PI) * -95;
+        const curLeft = startRect.left + (endRect.left - startRect.left) * t;
+        const curTop = startRect.top + (endRect.top - startRect.top) * t + arcLift;
+        const curW = startRect.width + (endRect.width - startRect.width) * t;
+        const curH = startRect.height + (endRect.height - startRect.height) * t;
+
+        clone.style.left = `${curLeft}px`;
+        clone.style.top = `${curTop}px`;
+        clone.style.width = `${curW}px`;
+        clone.style.height = `${curH}px`;
+
+        if (rawT < 1) {
+          requestAnimationFrame(step);
+        } else {
+          clone.remove();
+          if (onComplete) onComplete();
+        }
+      }
+
+      requestAnimationFrame(step);
+    }
+
+    /* ==========================================================================
+       MODULE 7: 2-SECOND IDLE SHINING HINT & AUDIO CUE ENGINE
+       ========================================================================== */
+    let idleStartTime = performance.now();
+    let hintActive = false;
+    let lastHintSpokenTime = 0;
+
+    function resetIdleTimer() {
+      idleStartTime = performance.now();
+      hintActive = false;
+      lastHintSpokenTime = 0;
+    }
+
+    function clearShiningHints() {
+      document.querySelectorAll(".shining-hint").forEach(el => el.classList.remove("shining-hint"));
+      hintActive = false;
+    }
+
+    function getHintTargets() {
+      if (STEPS[currentStep].type === "learn") {
+        for (let i = 0; i < STAGES.length; i++) {
+          if (!listenedStages.has(STAGES[i].id)) {
+            const card = document.getElementById(`learn-card-${i}`);
+            return {
+              elements: card ? [card] : [],
+              zh: `小提示：用眼睛望實發光嗰張第${STAGES[i].num}張圖片，${STAGES[i].zh}啦！`,
+              en: `Hint: Look at the glowing picture number ${STAGES[i].num}, ${STAGES[i].en}!`
+            };
+          }
+        }
+        const quizBtn = document.getElementById("btn-start-quiz");
+        return {
+          elements: quizBtn ? [quizBtn] : [],
+          zh: "四個階段都睇晒喇！望實發光嗰個按鈕，開始答題啦！",
+          en: "You learned all four stages! Look at the glowing button to start the quiz!"
+        };
+      } else if (currentQuizState && !currentQuizState.solved && !currentQuizState.animating) {
+        const missingSlot = document.getElementById("missing-slot");
+
+        // Differentiated Hint Mode: highlight both option cards so higher-ability students choose independently
+        if (settings.hintMode === "both") {
+          const opt0 = document.getElementById("option-card-0");
+          const opt1 = document.getElementById("option-card-1");
+          return {
+            elements: [opt0, opt1].filter(Boolean),
+            extraEl: missingSlot,
+            zh: "小提示：望下下面發光嘅兩張圖片，邊一張先啱上面嘅空位呢？",
+            en: "Hint: Look at both glowing pictures below. Which one belongs in the missing spot?"
+          };
+        }
+
+        // Default Hint Mode: highlight only the correct answer card
+        const correctOptPos = currentQuizState.options.indexOf(currentQuizState.missingIndex);
+        const sideZh = correctOptPos === 0 ? "左邊" : "右邊";
+        const sideEn = correctOptPos === 0 ? "left" : "right";
+        const st = STAGES[currentQuizState.missingIndex];
+        const correctCard = document.getElementById(`option-card-${correctOptPos}`);
+        return {
+          elements: correctCard ? [correctCard] : [],
+          extraEl: missingSlot,
+          zh: `留意發光嗰張圖片呀，用眼睛望住${sideZh}發光嗰張卡啦！`,
+          en: `Hint: Look at the glowing picture on the ${sideEn}. It is the ${st.en}!`
+        };
+      }
+      return null;
+    }
+
+    function updateIdleHintEngine(now) {
+      const settingsOpen = document.getElementById("settings-modal").classList.contains("open");
+      const startOpen = !document.getElementById("start-overlay").classList.contains("hidden");
+      if (!audioUnlocked || settingsOpen || startOpen || readAllActive) {
+        idleStartTime = now;
+        return;
+      }
+      if (currentQuizState && (currentQuizState.solved || currentQuizState.animating)) {
+        return;
+      }
+
+      const targetInfo = getHintTargets();
+      if (!targetInfo || !targetInfo.elements.length) return;
+
+      // If eye cursor is currently intersecting any active hint target, reset idle timer
+      if (targetInfo.elements.includes(activeGazeElement)) {
+        clearShiningHints();
+        resetIdleTimer();
+        return;
+      }
+
+      const elapsed = now - idleStartTime;
+      if (elapsed >= 2000) {
+        if (!hintActive) {
+          hintActive = true;
+          targetInfo.elements.forEach(el => el.classList.add("shining-hint"));
+          if (targetInfo.extraEl) targetInfo.extraEl.classList.add("shining-hint");
+          lastHintSpokenTime = now;
+          speakBilingual(targetInfo.zh, targetInfo.en, null, false);
+        } else if (now - lastHintSpokenTime >= 6500) {
+          lastHintSpokenTime = now;
+          speakBilingual(targetInfo.zh, targetInfo.en, null, false);
+        }
+      }
+    }
+
+    /* ==========================================================================
+       MODULE 8: CUSTOM EYE CURSOR & DWELL INTERSECTION ENGINE
+       ========================================================================== */
+    const eyeCursorEl = document.getElementById("eye-cursor");
+    const dwellRingEl = document.getElementById("dwell-ring-progress");
+    const RING_CIRCUMFERENCE = 2 * Math.PI * 44; // ~276.46
+
+    let pointerX = -200;
+    let pointerY = -200;
+    let activeGazeElement = null;
+    let dwellStartTime = 0;
+    let dwellTriggered = false;
+
+    function updatePointerPos(x, y) {
+      pointerX = x;
+      pointerY = y;
+      eyeCursorEl.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+    }
+
+    window.addEventListener("pointermove", e => updatePointerPos(e.clientX, e.clientY), { passive: true });
+    window.addEventListener("touchmove", e => {
+      if (e.touches && e.touches[0]) {
+        updatePointerPos(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { passive: true });
+
+    function findIntersectedTarget(x, y) {
+      // Determine active scope (Start Overlay > Settings Modal > Main Document)
+      const startOverlay = document.getElementById("start-overlay");
+      const settingsModal = document.getElementById("settings-modal");
+      let scope = document;
+      if (!startOverlay.classList.contains("hidden")) {
+        scope = startOverlay;
+      } else if (settingsModal.classList.contains("open")) {
+        scope = settingsModal;
+      }
+
+      const targets = scope.querySelectorAll("[data-gaze-target]");
+      const pad = 14; // Generous hitbox padding for low-vision accessibility
+      for (let i = targets.length - 1; i >= 0; i--) {
+        const el = targets[i];
+        const rect = el.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) continue;
+        if (x >= rect.left - pad && x <= rect.right + pad && y >= rect.top - pad && y <= rect.bottom + pad) {
+          return el;
+        }
+      }
+      return null;
+    }
+
+    function setCardDwellProgress(el, ratio) {
+      if (!el) return;
+      const bar = el.querySelector(".dwell-fill-bar");
+      if (bar) bar.style.width = `${Math.round(ratio * 100)}%`;
+    }
+
+    function triggerTargetAction(el) {
+      if (!el) return;
+      const id = el.dataset.gazeTarget;
+
+      if (id === "start-game") {
+        unlockAudio();
+        document.getElementById("start-overlay").classList.add("hidden");
+        playChime();
+        goToStep(0);
+        return;
+      }
+
+      if (id.startsWith("step-")) {
+        const stepIdx = parseInt(id.replace("step-", ""), 10);
+        if (!Number.isNaN(stepIdx)) {
+          playChime();
+          goToStep(stepIdx);
+        }
+        return;
+      }
+
+      if (id === "replay-audio") {
+        playChime();
+        if (lastSpoken.zh || lastSpoken.en) {
+          speakBilingual(lastSpoken.zh, lastSpoken.en, null, false);
+        }
+        return;
+      }
+
+      if (id === "lang-toggle") {
+        const order = ["zh", "en", "both"];
+        settings.lang = order[(order.indexOf(settings.lang) + 1) % order.length];
+        saveSettings();
+        applySettingsToDOM();
+        goToStep(currentStep);
+        return;
+      }
+
+      if (id === "hint-mode-toggle") {
+        settings.hintMode = settings.hintMode === "correct" ? "both" : "correct";
+        saveSettings();
+        applySettingsToDOM();
+        clearShiningHints();
+        resetIdleTimer();
+        playChime();
+        if (settings.hintMode === "both") {
+          speakBilingual("提示模式已轉為：同時提示兩個選項。", "Hint mode changed to: both selections.", null, false);
+        } else {
+          speakBilingual("提示模式已轉為：只提示正確答案。", "Hint mode changed to: correct answer only.", null, false);
+        }
+        return;
+      }
+
+      if (id === "open-settings") {
+        document.getElementById("settings-modal").classList.add("open");
+        clearShiningHints();
+        return;
+      }
+
+      if (id === "close-settings") {
+        document.getElementById("settings-modal").classList.remove("open");
+        resetIdleTimer();
+        return;
+      }
+
+      if (id === "reset-settings") {
+        settings = { ...DEFAULT_SETTINGS };
+        saveSettings();
+        applySettingsToDOM();
+        goToStep(currentStep);
+        return;
+      }
+
+      if (id === "test-voice") {
+        playChime();
+        speakBilingual(
+          "你好！而家用緊廣東話發音。雞蛋、破殼而出、黃色小雞、白色大雞。",
+          "Hello! Testing voice pronunciation. Egg, hatching, little yellow chicken, big white chicken.",
+          null,
+          false
+        );
+        return;
+      }
+
+      if (id.startsWith("learn-stage-")) {
+        const idx = parseInt(id.replace("learn-stage-", ""), 10);
+        handleLearnStageSelect(idx);
+        return;
+      }
+
+      if (id === "read-all") {
+        handleReadAllStages();
+        return;
+      }
+
+      if (id === "start-quiz") {
+        goToStep(1);
+        return;
+      }
+
+      if (id.startsWith("quiz-opt-")) {
+        const pos = parseInt(id.replace("quiz-opt-", ""), 10);
+        handleQuizOptionSelect(pos);
+        return;
+      }
+
+      if (id === "next-step") {
+        goToStep(currentStep + 1);
+        return;
+      }
+
+      if (id === "play-again") {
+        completedSteps.clear();
+        goToStep(1);
+        return;
+      }
+
+      // Settings preset buttons
+      if (el.dataset.dwell) {
+        settings.dwellTime = parseFloat(el.dataset.dwell);
+        saveSettings(); applySettingsToDOM();
+      } else if (el.dataset.theme) {
+        settings.theme = el.dataset.theme;
+        saveSettings(); applySettingsToDOM();
+      } else if (el.dataset.accent) {
+        settings.accent = el.dataset.accent;
+        saveSettings(); applySettingsToDOM();
+      } else if (el.dataset.size) {
+        settings.objSize = parseInt(el.dataset.size, 10);
+        saveSettings(); applySettingsToDOM();
+      } else if (el.dataset.lang) {
+        settings.lang = el.dataset.lang;
+        saveSettings(); applySettingsToDOM(); goToStep(currentStep);
+      } else if (el.dataset.zh) {
+        settings.zhAccent = el.dataset.zh;
+        saveSettings(); applySettingsToDOM();
+      } else if (el.dataset.hintMode) {
+        settings.hintMode = el.dataset.hintMode;
+        saveSettings();
+        applySettingsToDOM();
+        clearShiningHints();
+        resetIdleTimer();
+        playChime();
+      }
+    }
+
+    // Main animation loop for Gaze Dwell & 2-Second Idle Hint
+    function mainLoop(now) {
+      const hit = findIntersectedTarget(pointerX, pointerY);
+
+      if (hit !== activeGazeElement) {
+        if (activeGazeElement) {
+          activeGazeElement.classList.remove("gaze-hover");
+          setCardDwellProgress(activeGazeElement, 0);
+        }
+        activeGazeElement = hit;
+        dwellStartTime = now;
+        dwellTriggered = false;
+        eyeCursorEl.classList.remove("dwell-complete");
+        if (activeGazeElement) {
+          activeGazeElement.classList.add("gaze-hover");
+          eyeCursorEl.classList.add("hovering");
+        } else {
+          eyeCursorEl.classList.remove("hovering");
+          dwellRingEl.style.strokeDashoffset = RING_CIRCUMFERENCE;
+        }
+      }
+
+      if (activeGazeElement && !dwellTriggered) {
+        const dwellMs = settings.dwellTime * 1000;
+        const progress = Math.min(1, (now - dwellStartTime) / dwellMs);
+        dwellRingEl.style.strokeDashoffset = RING_CIRCUMFERENCE * (1 - progress);
+        dwellRingEl.style.stroke = settings.accent;
+        setCardDwellProgress(activeGazeElement, progress);
+
+        if (progress >= 1) {
+          dwellTriggered = true;
+          eyeCursorEl.classList.add("dwell-complete");
+          setCardDwellProgress(activeGazeElement, 0);
+          triggerTargetAction(activeGazeElement);
+        }
+      }
+
+      updateIdleHintEngine(now);
+      requestAnimationFrame(mainLoop);
+    }
+
+    /* ==========================================================================
+       MODULE 9: CLICK, SLIDER & KEYBOARD FALLBACKS
+       ========================================================================== */
+    document.addEventListener("click", e => {
+      const target = e.target.closest("[data-gaze-target]");
+      if (target) {
+        triggerTargetAction(target);
+      }
+    });
+
+    document.addEventListener("keydown", e => {
+      const startOpen = !document.getElementById("start-overlay").classList.contains("hidden");
+      if (startOpen && (e.key === "Enter" || e.key === " ")) {
+        e.preventDefault();
+        triggerTargetAction(document.getElementById("btn-start-game"));
+        return;
+      }
+      if (!startOpen && (e.key === "r" || e.key === "R" || e.key === " ")) {
+        if (document.activeElement.tagName !== "INPUT") {
+          e.preventDefault();
+          triggerTargetAction(document.getElementById("btn-replay-audio"));
+        }
+      }
+    });
+
+    // Settings sliders real-time listeners
+    document.getElementById("range-dwell").addEventListener("input", e => {
+      settings.dwellTime = parseFloat(e.target.value);
+      saveSettings(); applySettingsToDOM();
+    });
+    document.getElementById("range-contrast").addEventListener("input", e => {
+      settings.imgContrast = parseInt(e.target.value, 10);
+      saveSettings(); applySettingsToDOM();
+    });
+    document.getElementById("range-size").addEventListener("input", e => {
+      settings.objSize = parseInt(e.target.value, 10);
+      saveSettings(); applySettingsToDOM();
+    });
+    document.getElementById("range-rate").addEventListener("input", e => {
+      settings.speechRate = parseFloat(e.target.value);
+      saveSettings(); applySettingsToDOM();
+    });
+    document.getElementById("input-accent-color").addEventListener("input", e => {
+      settings.accent = e.target.value;
+      saveSettings(); applySettingsToDOM();
+    });
+    document.getElementById("select-voice").addEventListener("change", e => {
+      settings.voiceURI = e.target.value;
+      saveSettings();
+    });
+
+    /* ==========================================================================
+       MODULE 10: INITIALIZATION ON WINDOW LOAD
+       ========================================================================== */
+    window.onload = function () {
+      initArtwork();
+
+      // Populate preview thumbnails on Start Screen
+      const previewRow = document.getElementById("start-preview-row");
+      STAGES.forEach(st => {
+        const img = document.createElement("img");
+        img.src = StageArtwork[st.id];
+        img.alt = `${st.zh} ${st.en}`;
+        img.className = "start-preview-thumb";
+        previewRow.appendChild(img);
+      });
+
+      // Preload speech synthesis voices & listen for async voice loading
+      if ("speechSynthesis" in window) {
+        populateVoiceList();
+        window.speechSynthesis.onvoiceschanged = populateVoiceList;
+      }
+
+      applySettingsToDOM();
+      renderLearnPage();
+      requestAnimationFrame(mainLoop);
+    };
+  </script>
+</body>
+</html>
